@@ -268,11 +268,11 @@ export function DataSourcesView({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                     <Database className="size-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-stone-900">{status.label}</p>
+                    <p className="text-sm font-semibold text-brand">{status.label}</p>
                     {status.detail ? (
                       <p className="mt-0.5 truncate text-xs text-stone-500">
                         {status.detail}
@@ -294,7 +294,7 @@ export function DataSourcesView({
                         onClick={() => handleStartEdit(status)}
                         disabled={loadingEditId === status.id}
                         aria-label={`Edit ${status.label}`}
-                        className="rounded-full p-1.5 text-stone-400 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-50"
+                        className="rounded-full p-1.5 text-stone-400 hover:bg-brand/10 hover:text-brand disabled:opacity-50"
                       >
                         <Pencil className="size-3.5" />
                       </button>
@@ -317,7 +317,7 @@ export function DataSourcesView({
                   href={status.fileUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:underline"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
                 >
                   <ExternalLink className="size-3.5" />
                   Open source file
@@ -351,7 +351,7 @@ export function DataSourcesView({
                   className="mt-4 space-y-3 border-t border-stone-100 pt-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-stone-900">
+                    <p className="text-sm font-semibold text-brand">
                       Edit this source
                     </p>
                     <button
@@ -464,7 +464,7 @@ export function DataSourcesView({
                     <button
                       type="submit"
                       disabled={editSubmitting}
-                      className="flex-1 rounded-xl bg-stone-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                      className="flex-1 rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                     >
                       {editSubmitting ? "Saving…" : "Save & refresh"}
                     </button>
@@ -480,10 +480,10 @@ export function DataSourcesView({
         open ? (
           <form
             onSubmit={handleAdd}
-            className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4"
+            className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-stone-900">
+              <p className="text-sm font-semibold text-brand">
                 Add a SharePoint workbook
               </p>
               <button
@@ -575,7 +575,7 @@ export function DataSourcesView({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-stone-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="w-full rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               {submitting ? "Adding…" : "Add source"}
             </button>
@@ -587,15 +587,15 @@ export function DataSourcesView({
               setEditingId(null);
               setOpen(true);
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-sm font-semibold text-stone-700"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-action px-3 py-2.5 text-sm font-semibold text-white hover:bg-action-hover"
           >
             <Plus className="size-4" />
             Add a SharePoint workbook
           </button>
         )
       ) : (
-        <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-4">
-          <h2 className="text-sm font-semibold text-stone-900">Add a data source</h2>
+        <section className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm p-4">
+          <h2 className="text-sm font-semibold text-brand">Add a data source</h2>
           <p className="mt-1.5 text-sm leading-6 text-stone-600">
             Adding a SharePoint workbook from this page needs somewhere to
             save it — this project doesn&apos;t have a Redis store yet. Add
@@ -633,7 +633,7 @@ function Field({
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+        className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       />
     </label>
   );

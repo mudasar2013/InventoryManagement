@@ -118,10 +118,10 @@ export function SettingsView({
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Tags</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">Tags</h2>
 
         {!canManageTags ? (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-4">
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm p-4">
             <p className="text-sm leading-6 text-stone-600">
               Tags need somewhere to save — this project doesn&apos;t have a Redis
               store yet. Add a Redis integration in the Vercel dashboard (Project →
@@ -132,7 +132,7 @@ export function SettingsView({
         ) : (
           <>
             {tags.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-4 py-6 text-center text-sm text-stone-500">
+              <p className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm px-4 py-6 text-center text-sm text-stone-500">
                 No tags yet — add one below (e.g. &quot;supplies&quot;).
               </p>
             ) : (
@@ -140,7 +140,7 @@ export function SettingsView({
                 {tags.map((tag) => (
                   <li
                     key={tag}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-3.5"
                   >
                     {renamingTag === tag ? (
                       <form onSubmit={handleRename} className="flex flex-1 items-center gap-2">
@@ -148,12 +148,12 @@ export function SettingsView({
                           autoFocus
                           value={renameValue}
                           onChange={(event) => setRenameValue(event.target.value)}
-                          className="h-9 flex-1 rounded-lg border border-stone-200 px-2.5 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                          className="h-9 flex-1 rounded-lg border border-stone-200 px-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                         />
                         <button
                           type="submit"
                           disabled={busyTag === tag}
-                          className="rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                          className="rounded-lg bg-action hover:bg-action-hover px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
                         >
                           Save
                         </button>
@@ -169,7 +169,7 @@ export function SettingsView({
                     ) : (
                       <>
                         <span className="inline-flex items-center gap-2 text-sm font-medium text-stone-900">
-                          <Tag className="size-3.5 text-amber-700" />
+                          <Tag className="size-3.5 text-brand" />
                           {tag}
                         </span>
                         <div className="flex items-center gap-1">
@@ -178,7 +178,7 @@ export function SettingsView({
                             onClick={() => startRename(tag)}
                             disabled={busyTag === tag}
                             aria-label={`Rename ${tag}`}
-                            className="rounded-full p-1.5 text-stone-400 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-50"
+                            className="rounded-full p-1.5 text-stone-400 hover:bg-brand/10 hover:text-brand disabled:opacity-50"
                           >
                             <Pencil className="size-3.5" />
                           </button>
@@ -204,12 +204,12 @@ export function SettingsView({
                 value={newTag}
                 onChange={(event) => setNewTag(event.target.value)}
                 placeholder="New tag, e.g. supplies"
-                className="h-11 flex-1 rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                className="h-11 flex-1 rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
               <button
                 type="submit"
                 disabled={adding || !newTag.trim()}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-action hover:bg-action-hover px-4 text-sm font-semibold text-white disabled:opacity-60"
               >
                 <Plus className="size-4" />
                 Add
@@ -219,14 +219,14 @@ export function SettingsView({
         )}
       </section>
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-stone-900">Category &amp; location filters</h2>
+      <section className="rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
+        <h2 className="text-sm font-semibold text-brand">Category &amp; location filters</h2>
         <p className="mt-1.5 text-sm leading-6 text-stone-600">
           Category and bin location filters on the Parts page read directly from
           each source&apos;s own sheet — there&apos;s no separate list to manage
           here. To make a source&apos;s Category column show up as a filter, set
           its &quot;Category column&quot; on the{" "}
-          <Link href="/sources" className="font-semibold text-amber-700 underline">
+          <Link href="/sources" className="font-semibold text-brand underline">
             Data sources
           </Link>{" "}
           page.

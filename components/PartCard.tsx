@@ -32,7 +32,7 @@ export function PartCard({
     .join(" + ");
   const content = (
     <>
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
         <Package className="size-5" />
       </div>
       <div className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ export function PartCard({
             <div>
               <dt className="font-semibold uppercase tracking-wide text-stone-500">UPN#</dt>
               <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-stone-800">
-                <Hash className="size-3.5 text-amber-700" />
+                <Hash className="size-3.5 text-brand" />
                 {upn}
               </dd>
             </div>
@@ -69,7 +69,7 @@ export function PartCard({
               Bin location
             </dt>
             <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-stone-800">
-              <MapPin className="size-3.5 text-amber-700" />
+              <MapPin className="size-3.5 text-brand" />
               {part.bin_location}
             </dd>
           </div>

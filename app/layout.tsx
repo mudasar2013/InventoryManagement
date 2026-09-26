@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getServerSession } from "next-auth/next";
 import { AlertTriangle } from "lucide-react";
+import { AppSidebar, MobileBrandBar } from "@/components/AppSidebar";
 import { BottomNav } from "@/components/BottomNav";
 import { InventoryProvider } from "@/components/InventoryProvider";
-import { SignOutButton } from "@/components/SignOutButton";
 import { authOptions } from "@/lib/auth/options";
 import { loadInventory } from "@/lib/getInventory";
 import "./globals.css";
@@ -21,8 +21,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Parts Inventory",
-    template: "%s · Parts Inventory",
+    default: "Home Appliance Care Inventory",
+    template: "%s · Home Appliance Care Inventory",
   },
   description:
     "Look up appliance parts, bin locations, and stock levels for open service jobs.",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f3ee",
+  themeColor: "#30A6A6",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,6 +39,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { parts, jobs, jobParts, warnings, sourceStatuses, tags } = await loadInventory(
     session?.accessToken,
   );
+  const userLabel = session?.user
+    ? (session.user.name ?? session.user.email ?? null)
+    : null;
 
   return (
     <html
@@ -53,32 +56,33 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           initialSourceStatuses={sourceStatuses}
           initialTags={tags}
         >
-          <div id="app-shell" className="mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-24 pt-7 sm:px-7">
-            {session?.user ? (
-              <div className="no-print mb-3 flex items-center justify-between gap-2 text-xs text-stone-500">
-                <span className="truncate">
-                  Signed in as {session.user.name ?? session.user.email}
-                </span>
-                <SignOutButton />
-              </div>
-            ) : null}
-            {session?.error === "RefreshAccessTokenError" ? (
-              <p className="no-print mb-3 inline-flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm leading-5 text-rose-900">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                Your Microsoft sign-in expired. Sign out and back in to
-                restore SharePoint inventory.
-              </p>
-            ) : null}
-            {warnings.map((warning) => (
-              <p
-                key={warning}
-                className="no-print mb-3 inline-flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-950"
+          <div className="flex min-h-screen w-full">
+            <AppSidebar userLabel={userLabel} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <MobileBrandBar userLabel={userLabel} />
+              <div
+                id="app-shell"
+                className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 md:px-8 md:pb-10 md:pt-8"
               >
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                {warning}
-              </p>
-            ))}
-            {children}
+                {session?.error === "RefreshAccessTokenError" ? (
+                  <p className="no-print mb-3 inline-flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm leading-5 text-rose-900">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    Your Microsoft sign-in expired. Sign out and back in to
+                    restore SharePoint inventory.
+                  </p>
+                ) : null}
+                {warnings.map((warning) => (
+                  <p
+                    key={warning}
+                    className="no-print mb-3 inline-flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-950"
+                  >
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    {warning}
+                  </p>
+                ))}
+                {children}
+              </div>
+            </div>
           </div>
           <BottomNav />
         </InventoryProvider>

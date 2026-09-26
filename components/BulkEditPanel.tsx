@@ -141,7 +141,7 @@ export function BulkEditPanel({
       <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-stone-900">
+            <h2 className="text-base font-semibold text-brand">
               Bulk edit {parts.length} part{parts.length === 1 ? "" : "s"}
             </h2>
             {editablePartCount < parts.length ? (
@@ -176,7 +176,7 @@ export function BulkEditPanel({
               value={quantityValue}
               onChange={(event) => setQuantityValue(event.target.value)}
               disabled={!setQuantity}
-              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 disabled:bg-stone-50"
+              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-stone-50"
             />
           </BulkField>
 
@@ -185,7 +185,7 @@ export function BulkEditPanel({
               value={binLocationValue}
               onChange={(event) => setBinLocationValue(event.target.value)}
               disabled={!setBinLocation}
-              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 disabled:bg-stone-50"
+              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-stone-50"
             />
           </BulkField>
 
@@ -194,7 +194,7 @@ export function BulkEditPanel({
               value={categoryValue}
               onChange={(event) => setCategoryValue(event.target.value)}
               disabled={!setCategory}
-              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 disabled:bg-stone-50"
+              className="h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-stone-50"
             />
           </BulkField>
 
@@ -206,7 +206,7 @@ export function BulkEditPanel({
               <select
                 value={addTag}
                 onChange={(event) => setAddTag(event.target.value)}
-                className="h-10 w-full rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                className="h-10 w-full rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value={NONE}>Don&apos;t add</option>
                 {tags.map((tag) => (
@@ -223,7 +223,7 @@ export function BulkEditPanel({
               <select
                 value={removeTag}
                 onChange={(event) => setRemoveTag(event.target.value)}
-                className="h-10 w-full rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                className="h-10 w-full rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value={NONE}>Don&apos;t remove</option>
                 {tags.map((tag) => (
@@ -243,7 +243,7 @@ export function BulkEditPanel({
           <button
             type="submit"
             disabled={submitting || (!fieldsSelected && !tagsSelected)}
-            className="w-full rounded-xl bg-stone-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             {submitting ? "Saving…" : "Apply to selected parts"}
           </button>
@@ -271,7 +271,7 @@ function BulkField({
           type="checkbox"
           checked={enabled}
           onChange={(event) => onToggle(event.target.checked)}
-          className="size-4 rounded border-stone-300 text-amber-700 focus:ring-amber-400"
+          className="size-4 rounded border-stone-300 text-brand focus:ring-brand"
         />
         <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
           Set {label.toLowerCase()} to

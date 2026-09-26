@@ -10,7 +10,7 @@ export function AttachPartToJob({ part }: { part: Part }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">
         Attach to a job
       </h2>
       <p className="text-sm text-stone-600">
@@ -23,13 +23,13 @@ export function AttachPartToJob({ part }: { part: Part }) {
           return (
             <li
               key={job.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-3"
             >
               <div className="min-w-0">
                 <p className="font-mono text-xs font-semibold text-stone-500">
                   Job {job.job_number}
                 </p>
-                <p className="truncate text-sm font-semibold text-stone-900">
+                <p className="truncate text-sm font-semibold text-brand">
                   {job.customer_name}
                 </p>
                 <div className="mt-1">
@@ -43,7 +43,7 @@ export function AttachPartToJob({ part }: { part: Part }) {
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${
                   linked
                     ? "bg-stone-100 text-stone-500"
-                    : "bg-stone-900 text-white"
+                    : "bg-action hover:bg-action-hover text-white"
                 }`}
               >
                 {linked ? <Link2 className="size-3.5" /> : <Plus className="size-3.5" />}

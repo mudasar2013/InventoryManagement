@@ -113,7 +113,7 @@ export function PartsExplorer() {
         {writableSources.length > 0 ? (
           <Link
             href="/parts/new"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700"
+            className="inline-flex items-center gap-1.5 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
           >
             <PackagePlus className="size-4" />
             Add a part
@@ -137,7 +137,7 @@ export function PartsExplorer() {
             onClick={toggleSelecting}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
               selecting
-                ? "bg-stone-900 text-white ring-stone-900"
+                ? "bg-brand text-white ring-brand"
                 : "bg-white text-stone-600 ring-stone-200"
             }`}
           >
@@ -172,7 +172,7 @@ export function PartsExplorer() {
             inputMode="search"
             autoComplete="off"
             autoCapitalize="characters"
-            className="h-12 w-full rounded-2xl border border-stone-200 bg-white pl-10 pr-11 text-sm text-stone-900 shadow-sm outline-none placeholder:text-stone-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+            className="h-12 w-full rounded-2xl border border-stone-200 bg-white pl-10 pr-11 text-sm text-stone-900 shadow-sm outline-none placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
           {query ? (
             <button
@@ -191,7 +191,7 @@ export function PartsExplorer() {
         <button
           type="button"
           onClick={handleFind}
-          className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-stone-900 px-4 text-sm font-semibold text-white"
+          className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-action hover:bg-action-hover px-4 text-sm font-semibold text-white"
         >
           <Search className="size-4" />
           Find
@@ -212,7 +212,7 @@ export function PartsExplorer() {
               onClick={() => setFilter(value)}
               className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ring-1 ${
                 selected
-                  ? "bg-stone-900 text-white ring-stone-900"
+                  ? "bg-brand text-white ring-brand"
                   : "bg-white text-stone-600 ring-stone-200"
               }`}
             >
@@ -237,9 +237,9 @@ export function PartsExplorer() {
       ) : null}
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm px-6 py-12 text-center">
           <PackageSearch className="size-8 text-stone-400" />
-          <h2 className="mt-3 text-base font-semibold text-stone-900">No parts match</h2>
+          <h2 className="mt-3 text-base font-semibold text-brand">No parts match</h2>
           <p className="mt-1 text-sm text-stone-500">
             Try a different part number, or clear a filter.
           </p>
@@ -264,7 +264,7 @@ export function PartsExplorer() {
                   className="shrink-0 text-stone-400"
                 >
                   {selectedIds.has(part.id) ? (
-                    <CheckSquare className="size-5 text-amber-700" />
+                    <CheckSquare className="size-5 text-brand" />
                   ) : (
                     <Square className="size-5" />
                   )}
@@ -279,14 +279,14 @@ export function PartsExplorer() {
       )}
 
       {selecting && selectedIds.size > 0 ? (
-        <div className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-lg items-center justify-between gap-3 border-t border-stone-200 bg-white/95 px-5 py-3 backdrop-blur-md sm:px-7">
+        <div className="fixed inset-x-0 bottom-16 z-10 flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-3 shadow-md md:bottom-0 md:left-64 md:px-8">
           <span className="text-sm font-semibold text-stone-900">
             {selectedIds.size} selected
           </span>
           <button
             type="button"
             onClick={() => setBulkEditOpen(true)}
-            className="rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-xl bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-white"
           >
             Bulk edit
           </button>
@@ -335,7 +335,7 @@ function CategoryBrowserPanel({
     <div className="fixed inset-0 z-30 flex justify-end bg-stone-900/40">
       <div className="h-full w-full max-w-xs overflow-y-auto bg-white p-5 shadow-xl">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-stone-900">Categories</h2>
+          <h2 className="text-base font-semibold text-brand">Categories</h2>
           <button
             type="button"
             onClick={onClose}
@@ -354,7 +354,7 @@ function CategoryBrowserPanel({
               <button
                 type="button"
                 onClick={() => onSelect(name)}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-800 hover:bg-amber-50"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-800 hover:bg-brand/10"
               >
                 <span className="truncate">{name}</span>
                 <span className="ml-2 shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600">
@@ -388,7 +388,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-full rounded-lg border border-stone-200 bg-white px-2 text-xs outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+        className="h-9 w-full rounded-lg border border-stone-200 bg-white px-2 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       >
         <option value={ALL}>All</option>
         {options.map((option) => (

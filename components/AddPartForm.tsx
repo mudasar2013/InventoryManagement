@@ -178,16 +178,16 @@ export function AddPartForm() {
       <main className="space-y-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
         >
           <ArrowLeft className="size-4" />
           All parts
         </Link>
-        <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-4">
-          <h2 className="text-sm font-semibold text-stone-900">No writable source yet</h2>
+        <section className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm p-4">
+          <h2 className="text-sm font-semibold text-brand">No writable source yet</h2>
           <p className="mt-1.5 text-sm leading-6 text-stone-600">
             Adding a part needs a SharePoint workbook to add it to. Add one from{" "}
-            <Link href="/sources" className="font-semibold text-amber-700 underline">
+            <Link href="/sources" className="font-semibold text-brand underline">
               Data sources
             </Link>{" "}
             first.
@@ -262,17 +262,17 @@ export function AddPartForm() {
     <main className="space-y-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
       >
         <ArrowLeft className="size-4" />
         All parts
       </Link>
 
       <div className="flex items-center gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
           <PackagePlus className="size-5" />
         </div>
-        <h1 className="text-lg font-semibold text-stone-900">Add a part</h1>
+        <h1 className="text-lg font-semibold text-brand">Add a part</h1>
       </div>
 
       {error ? (
@@ -282,23 +282,23 @@ export function AddPartForm() {
         </p>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
+      <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
         {upnHeader ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+          <div className="rounded-xl border border-brand/30 bg-brand/10 p-3">
+            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-brand">
               Next {upnHeader}
             </span>
             <div className="flex items-center gap-2">
-              <Hash className="size-4 shrink-0 text-amber-700" />
+              <Hash className="size-4 shrink-0 text-brand" />
               <input
                 value={form.upn}
                 onChange={(event) => {
                   upnTouchedRef.current = true;
                   setForm((f) => ({ ...f, upn: event.target.value }));
                 }}
-                className="h-9 w-28 rounded-lg border border-amber-300 bg-white px-2 font-mono text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                className="h-9 w-28 rounded-lg border border-brand/40 bg-white px-2 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
-              <span className="text-xs leading-4 text-amber-700">
+              <span className="text-xs leading-4 text-brand">
                 Picked automatically — change it if this one shouldn&apos;t be used.
               </span>
             </div>
@@ -315,7 +315,7 @@ export function AddPartForm() {
             required
             value={form.sourceId}
             onChange={(event) => setForm((f) => ({ ...f, sourceId: event.target.value }))}
-            className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+            className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           >
             {writableSources.map((source) => (
               <option key={source.id} value={source.id}>
@@ -353,7 +353,7 @@ export function AddPartForm() {
                     bin_location: next === ADD_NEW_LOCATION ? "" : next,
                   }));
                 }}
-                className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="">— None —</option>
                 {binLocationOptions.map((location) => (
@@ -372,7 +372,7 @@ export function AddPartForm() {
                 onChange={(event) =>
                   setForm((f) => ({ ...f, bin_location: event.target.value }))
                 }
-                className="mt-2 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                className="mt-2 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             ) : null}
           </div>
@@ -399,7 +399,7 @@ export function AddPartForm() {
           <select
             value={form.condition}
             onChange={(event) => setForm((f) => ({ ...f, condition: event.target.value }))}
-            className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+            className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           >
             <option value="">— Not set —</option>
             {CONDITION_OPTIONS.filter((option) => option !== "Other").map((option) => (
@@ -418,7 +418,7 @@ export function AddPartForm() {
             <select
               value={form.ebayReady}
               onChange={(event) => setForm((f) => ({ ...f, ebayReady: event.target.value }))}
-              className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+              className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="">— Not set —</option>
               <option value="yes">Yes</option>
@@ -430,7 +430,7 @@ export function AddPartForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-stone-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className="w-full rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {submitting ? "Adding…" : "Add part to SharePoint"}
         </button>

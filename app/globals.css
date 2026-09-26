@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f3ee;
+  --background: #dff3f4;
   --foreground: #1c1917;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: #dff3f4;
+  --color-foreground: #1c1917;
+  --color-brand: #30a6a6;
+  --color-action: #e55b13;
+  --color-action-hover: #c74b0b;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -19,9 +22,9 @@ body {
 }
 
 /* Printing a report (see components/ReportsView.tsx's Print button):
-   hide app chrome that means nothing on paper (bottom nav, sign-in bar,
-   warning banners) and let the normally phone-width page shell use the
-   full sheet instead of staying pinned to its ~32rem on-screen width. */
+   hide app chrome that means nothing on paper (sidebar, bottom nav,
+   sign-in bar, warning banners) and let the page shell use the full
+   sheet. */
 @media print {
   .no-print {
     display: none !important;

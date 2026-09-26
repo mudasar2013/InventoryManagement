@@ -84,7 +84,7 @@ function isColumnFiltered(
 }
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100";
+  "h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 const labelClass = "mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500";
 
 function ColumnFilterControl({
@@ -314,14 +314,14 @@ export function ReportsView() {
       />
 
       <div className="no-print space-y-4">
-        <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Standard fields</h2>
+        <section className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">Standard fields</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{primaryColumns.map(renderControl)}</div>
         </section>
 
         {secondaryColumns.length > 0 ? (
-          <details className="rounded-2xl border border-stone-200 bg-white p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-stone-700">
+          <details className="rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-brand">
               More filters (Tags, UPN#, and sheet-specific columns)
             </summary>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{secondaryColumns.map(renderControl)}</div>
@@ -336,7 +336,7 @@ export function ReportsView() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="ml-2 text-xs font-semibold text-amber-700 underline underline-offset-2"
+                className="ml-2 text-xs font-semibold text-brand underline underline-offset-2"
               >
                 Clear filters
               </button>
@@ -347,7 +347,7 @@ export function ReportsView() {
               type="button"
               onClick={handleDownloadCsv}
               disabled={filteredParts.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full bg-action hover:bg-action-hover px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
             >
               <Download className="size-3.5" />
               Download CSV
@@ -356,7 +356,7 @@ export function ReportsView() {
               type="button"
               onClick={() => window.print()}
               disabled={filteredParts.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full bg-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-action-hover disabled:opacity-40"
             >
               <Printer className="size-3.5" />
               Print
@@ -365,10 +365,10 @@ export function ReportsView() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
         <table className="w-full min-w-max text-left text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <tr className="border-b border-stone-200 text-xs font-semibold uppercase tracking-wide text-brand">
               {visibleColumns.map((column) => (
                 <th key={column.key} className="whitespace-nowrap px-3 py-2">
                   {column.label}

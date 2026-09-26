@@ -140,9 +140,9 @@ export function EbayPanel({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">eBay</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">eBay</h2>
 
-      <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
+      <div className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
             Actual description
@@ -183,7 +183,7 @@ export function EbayPanel({
               type="button"
               onClick={generateSuggestion}
               disabled={suggesting}
-              className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover disabled:opacity-60"
             >
               {suggesting ? (
                 <RefreshCw className="size-3.5 animate-spin" />

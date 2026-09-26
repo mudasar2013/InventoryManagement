@@ -7,7 +7,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => signOut()}
-      className="shrink-0 font-semibold text-stone-600 underline-offset-2 hover:underline"
+      className="shrink-0 text-sm font-semibold text-brand underline-offset-2 hover:underline"
     >
       Sign out
     </button>

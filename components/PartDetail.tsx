@@ -46,7 +46,7 @@ export function PartDetail({ partId }: { partId: string }) {
       <main className="space-y-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
         >
           <ArrowLeft className="size-4" />
           All parts
@@ -158,7 +158,7 @@ export function PartDetail({ partId }: { partId: string }) {
     <main className="space-y-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
       >
         <ArrowLeft className="size-4" />
         All parts
@@ -168,7 +168,7 @@ export function PartDetail({ partId }: { partId: string }) {
 
       <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <div className="flex size-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <Tag className="size-6" />
           </div>
           <div className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export function PartDetail({ partId }: { partId: string }) {
                 type="button"
                 onClick={startEditing}
                 aria-label="Edit part"
-                className="rounded-full p-1.5 text-stone-400 hover:bg-amber-50 hover:text-amber-700"
+                className="rounded-full p-1.5 text-stone-400 hover:bg-brand/10 hover:text-brand"
               >
                 <Pencil className="size-4" />
               </button>
@@ -188,7 +188,7 @@ export function PartDetail({ partId }: { partId: string }) {
         <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
           Part number
         </p>
-        <p className="font-mono text-xl font-semibold tracking-wide text-stone-900">
+        <p className="font-mono text-xl font-semibold tracking-wide text-brand">
           {part.part_number}
         </p>
         <p className="mt-2 text-base leading-6 text-stone-600">{part.description}</p>
@@ -208,9 +208,9 @@ export function PartDetail({ partId }: { partId: string }) {
       </section>
 
       {editing ? (
-        <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
+        <section className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-stone-900">Edit this part</p>
+            <p className="text-sm font-semibold text-brand">Edit this part</p>
             <button
               type="button"
               onClick={() => setEditing(false)}
@@ -238,7 +238,7 @@ export function PartDetail({ partId }: { partId: string }) {
                   required
                   value={form.sourceId}
                   onChange={(event) => setForm((f) => ({ ...f, sourceId: event.target.value }))}
-                  className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 >
                   {editableSources.map((source) => (
                     <option key={source.id} value={source.id}>
@@ -291,7 +291,7 @@ export function PartDetail({ partId }: { partId: string }) {
                       <select
                         value={field.value ? "yes" : "no"}
                         onChange={(event) => setExtraFieldValue(header, event.target.value === "yes")}
-                        className="h-9 rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                        className="h-9 rounded-lg border border-stone-200 bg-white px-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       >
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
@@ -306,7 +306,7 @@ export function PartDetail({ partId }: { partId: string }) {
                         type="date"
                         value={typeof field.value === "string" ? field.value : ""}
                         onChange={(event) => setExtraFieldValue(header, event.target.value)}
-                        className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                        className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       />
                     </label>
                   ) : field.kind === "select" ? (
@@ -333,7 +333,7 @@ export function PartDetail({ partId }: { partId: string }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-xl bg-stone-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="w-full rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save to SharePoint"}
             </button>
@@ -342,20 +342,20 @@ export function PartDetail({ partId }: { partId: string }) {
       ) : null}
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
             Bin location
           </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 text-lg font-semibold text-stone-900">
-            <MapPin className="size-4 text-amber-700" />
+          <p className="mt-2 inline-flex items-center gap-1.5 text-lg font-semibold text-brand">
+            <MapPin className="size-4 text-brand" />
             {part.bin_location}
           </p>
         </div>
-        <div className="rounded-2xl border border-stone-200 bg-white p-4">
+        <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
             Quantity on hand
           </p>
-          <p className="mt-2 text-lg font-semibold text-stone-900">
+          <p className="mt-2 text-lg font-semibold text-brand">
             {part.quantity_on_hand}
           </p>
         </div>
@@ -371,10 +371,10 @@ export function PartDetail({ partId }: { partId: string }) {
 
       {extraFieldEntries.length > 0 ? (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">
             More from the source sheet
           </h2>
-          <div className="rounded-2xl border border-stone-200 bg-white p-4">
+          <div className="rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
             <dl className="grid grid-cols-2 gap-3 text-xs">
               {extraFieldEntries.map(([header, field]) => (
                 <div key={header}>
@@ -406,11 +406,11 @@ export function PartDetail({ partId }: { partId: string }) {
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">
           Jobs using this part
         </h2>
         {relatedJobs.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-4 py-8 text-center">
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm px-4 py-8 text-center">
             <ClipboardList className="mx-auto size-7 text-stone-400" />
             <p className="mt-2 text-sm font-medium text-stone-700">
               Not assigned to an open job
@@ -425,7 +425,7 @@ export function PartDetail({ partId }: { partId: string }) {
               <li key={job.id}>
                 <Link
                   href="/jobs"
-                  className="block rounded-2xl border border-stone-200 bg-white p-4"
+                  className="block rounded-2xl border border-stone-200 bg-white shadow-sm p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -486,7 +486,7 @@ function SelectOrOtherField({
             const next = event.target.value;
             onChange(next === "Other" ? "" : next);
           }}
-          className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+          className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         >
           <option value="">—</option>
           {options.map((option) => (
@@ -501,7 +501,7 @@ function SelectOrOtherField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={`Specify ${label.toLowerCase()}`}
-          className="mt-2 h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+          className="mt-2 h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         />
       ) : null}
     </div>
@@ -564,13 +564,13 @@ function TagsEditor({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Tags</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">Tags</h2>
         {!editing ? (
           <button
             type="button"
             onClick={startEditing}
             aria-label="Edit tags"
-            className="rounded-full p-1.5 text-stone-400 hover:bg-amber-50 hover:text-amber-700"
+            className="rounded-full p-1.5 text-stone-400 hover:bg-brand/10 hover:text-brand"
           >
             <Pencil className="size-3.5" />
           </button>
@@ -586,11 +586,11 @@ function TagsEditor({
 
       {editing ? (
         vocabulary.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-4 py-4 text-sm text-stone-500">
+          <p className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm px-4 py-4 text-sm text-stone-500">
             No tags exist yet — add some from Settings first.
           </p>
         ) : (
-          <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4">
+          <div className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
             <div className="flex flex-wrap gap-2">
               {vocabulary.map((tag) => {
                 const active = selected.includes(tag);
@@ -601,7 +601,7 @@ function TagsEditor({
                     onClick={() => toggle(tag)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
                       active
-                        ? "bg-stone-900 text-white ring-stone-900"
+                        ? "bg-brand text-white ring-brand"
                         : "bg-white text-stone-600 ring-stone-200"
                     }`}
                   >
@@ -622,7 +622,7 @@ function TagsEditor({
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 rounded-xl bg-stone-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="flex-1 rounded-xl bg-action hover:bg-action-hover px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save tags"}
               </button>

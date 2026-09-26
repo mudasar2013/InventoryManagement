@@ -31,9 +31,9 @@ export function JobsBoard() {
       <LinkBanner />
 
       {jobs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white shadow-sm px-6 py-12 text-center">
           <Wrench className="mx-auto size-8 text-stone-400" />
-          <h2 className="mt-3 text-base font-semibold text-stone-900">No open jobs</h2>
+          <h2 className="mt-3 text-base font-semibold text-brand">No open jobs</h2>
           <p className="mt-1 text-sm text-stone-500">
             New work orders will show the parts they need here.
           </p>
@@ -57,7 +57,7 @@ export function JobsBoard() {
                     <p className="font-mono text-xs font-semibold uppercase tracking-wide text-stone-500">
                       Job {job.job_number}
                     </p>
-                    <h2 className="mt-1 text-lg font-semibold text-stone-900">
+                    <h2 className="mt-1 text-lg font-semibold text-brand">
                       {job.customer_name}
                     </h2>
                     <p className="mt-1 text-sm text-stone-600">{job.appliance}</p>
@@ -101,7 +101,7 @@ export function JobsBoard() {
                         >
                           <span className="min-w-0">
                             <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-stone-900">
-                              <Package className="size-3.5 text-amber-700" />
+                              <Package className="size-3.5 text-brand" />
                               {part.part_number}
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-stone-500">
