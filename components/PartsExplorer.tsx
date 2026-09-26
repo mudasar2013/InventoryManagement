@@ -1,14 +1,45 @@
 "use client";
 
-import { CheckSquare, LayoutGrid, PackagePlus, PackageSearch, Search, Square, X } from "lucide-react";
+import { CheckSquare, LayoutGrid, PackagePlus, PackageSearch, ScanBarcode, Search, Square, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BulkEditPanel } from "@/components/BulkEditPanel";
+import { CodeScanner } from "@/components/CodeScanner";
 import { LinkBanner } from "@/components/LinkBanner";
 import { PartCard } from "@/components/PartCard";
+import { QuickActionButton } from "@/components/QuickActions";
+import { SCAN_PART_PREFILL_KEY } from "@/components/scan-prefill";
 import { countByStatus, distinctValues, searchParts } from "@/lib/inventory";
-import type { PartStatus } from "@/lib/types";
+import type { ExtraField, Part, PartStatus } from "@/lib/types";
 import { useInventory } from "./InventoryProvider";
+
+const CODE_FIELD = /barcode|qr(?:\s*code)?|\bupc\b|\bean\b|\bsku\b|part\s*(?:number|#)/i;
+
+function extraFieldText(value: ExtraField["value"]): string {
+  return typeof value === "boolean" ? (value ? "yes" : "no") : value.trim();
+}
+
+/** Client-side lookup used by Find and by a camera scan. Matches the
+ *  existing part number / description / bin search, plus barcode, QR,
+ *  UPC, and any extra column whose value is the scanned text. */
+function matchesPartQuery(part: Part, normalized: string): boolean {
+  if (!normalized) return true;
+  if (
+    part.part_number.toLowerCase().includes(normalized) ||
+    part.description.toLowerCase().includes(normalized) ||
+    part.bin_location.toLowerCase().includes(normalized)
+  ) {
+    return true;
+  }
+  for (const [header, field] of Object.entries(part.extraFields ?? {})) {
+    const value = extraFieldText(field.value).toLowerCase();
+    if (!value) continue;
+    if (value === normalized) return true;
+    if (CODE_FIELD.test(header) && value.includes(normalized)) return true;
+  }
+  return false;
+}
 
 type Filter = "All" | PartStatus;
 
@@ -16,6 +47,7 @@ const filters: Filter[] = ["All", "In Stock", "Low Stock", "Out of Stock"];
 const ALL = "All";
 
 export function PartsExplorer() {
+  const router = useRouter();
   const { parts, writableSources } = useInventory();
   const [query, setQuery] = useState("");
   /** What the list is actually filtered by — only updated when the
@@ -34,9 +66,14 @@ export function PartsExplorer() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const [categoryBrowserOpen, setCategoryBrowserOpen] = useState(false);
+  const [localCategories, setLocalCategories] = useState<string[]>([]);
+  const [scanPurpose, setScanPurpose] = useState<"search" | "add" | null>(null);
 
   const counts = countByStatus(parts);
-  const categories = useMemo(() => distinctValues(parts.map((part) => part.category)), [parts]);
+  const categories = useMemo(
+    () => distinctValues([...parts.map((part) => part.category), ...localCategories]),
+    [parts, localCategories],
+  );
   const locations = useMemo(() => distinctValues(parts.map((part) => part.bin_location)), [parts]);
   const tagValues = useMemo(() => distinctValues(parts.flatMap((part) => part.tags ?? [])), [parts]);
 
@@ -74,7 +111,27 @@ export function PartsExplorer() {
     setAppliedQuery(query.trim());
   }
 
-  const searched = searchParts(parts, appliedQuery, filter);
+  function handleScan(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    if (scanPurpose === "add") {
+      try {
+        sessionStorage.setItem(SCAN_PART_PREFILL_KEY, trimmed);
+      } catch {
+        // Private mode can block storage; the add form simply opens blank.
+      }
+      setScanPurpose(null);
+      router.push("/parts/new");
+      return;
+    }
+    setQuery(trimmed);
+    setAppliedQuery(trimmed);
+    setScanPurpose(null);
+  }
+
+  const searched = searchParts(parts, "", filter).filter((part) =>
+    matchesPartQuery(part, appliedQuery.trim().toLowerCase()),
+  );
   const visible = searched.filter((part) => {
     if (categoryFilter !== ALL && (part.category ?? "").trim() !== categoryFilter) return false;
     if (locationFilter !== ALL && part.bin_location.trim() !== locationFilter) return false;
@@ -190,8 +247,16 @@ export function PartsExplorer() {
         </label>
         <button
           type="button"
+          onClick={() => setScanPurpose("search")}
+          className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-action px-4 text-sm font-semibold text-white hover:bg-action-hover"
+        >
+          <ScanBarcode className="size-4" />
+          Scan
+        </button>
+        <button
+          type="button"
           onClick={handleFind}
-          className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-action hover:bg-action-hover px-4 text-sm font-semibold text-white"
+          className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-action px-4 text-sm font-semibold text-white hover:bg-action-hover"
         >
           <Search className="size-4" />
           Find
@@ -199,7 +264,7 @@ export function PartsExplorer() {
       </div>
       <p className="text-xs text-stone-500">
         Look up stock from the shelf — no job required. Type a part number and press Find (or
-        Enter). Description and bin also match.
+        Enter), or scan a barcode or QR code. Description, bin, and code fields also match.
       </p>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -310,6 +375,23 @@ export function PartsExplorer() {
           categories={categoryCounts}
           onSelect={browseCategory}
           onClose={() => setCategoryBrowserOpen(false)}
+        />
+      ) : null}
+
+      <QuickActionButton
+        raised={selecting && selectedIds.size > 0}
+        onAddViaScan={() => setScanPurpose("add")}
+        onAddCategory={(name) => {
+          setLocalCategories((current) => (current.includes(name) ? current : [...current, name]));
+          setCategoryFilter(name);
+        }}
+      />
+
+      {scanPurpose ? (
+        <CodeScanner
+          title={scanPurpose === "add" ? "Scan item code" : "Scan to search"}
+          onResult={handleScan}
+          onClose={() => setScanPurpose(null)}
         />
       ) : null}
     </div>

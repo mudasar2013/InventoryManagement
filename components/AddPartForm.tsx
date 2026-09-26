@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FormField } from "@/components/FormField";
+import { SCAN_PART_PREFILL_KEY } from "@/components/scan-prefill";
 import { useInventory } from "@/components/InventoryProvider";
 import { distinctValues } from "@/lib/inventory";
 import { CONDITION_OPTIONS, type ExtraFields } from "@/lib/types";
@@ -93,6 +94,20 @@ export function AddPartForm() {
   // re-run every time it changes, which would trigger a pointless
   // refetch on every keystroke.
   const upnTouchedRef = useRef(false);
+  const scanPrefillApplied = useRef(false);
+
+  useEffect(() => {
+    if (scanPrefillApplied.current) return;
+    scanPrefillApplied.current = true;
+    try {
+      const preset = sessionStorage.getItem(SCAN_PART_PREFILL_KEY)?.trim();
+      if (!preset) return;
+      sessionStorage.removeItem(SCAN_PART_PREFILL_KEY);
+      setForm((current) => ({ ...current, part_number: preset }));
+    } catch {
+      // Storage can be blocked; the form stays empty.
+    }
+  }, []);
 
   // Picks the next free UPN# as soon as a source is selected — right
   // when the form opens, using the default source, and again whenever
