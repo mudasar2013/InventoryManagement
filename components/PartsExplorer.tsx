@@ -388,11 +388,7 @@ export function PartsExplorer() {
       />
 
       {scanPurpose ? (
-        <CodeScanner
-          title={scanPurpose === "add" ? "Scan item code" : "Scan to search"}
-          onResult={handleScan}
-          onClose={() => setScanPurpose(null)}
-        />
+        <CodeScanner onResult={handleScan} onClose={() => setScanPurpose(null)} />
       ) : null}
     </div>
   );
