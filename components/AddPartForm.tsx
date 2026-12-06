@@ -8,7 +8,7 @@ import { FormField } from "@/components/FormField";
 import { SCAN_PART_PREFILL_KEY } from "@/components/scan-prefill";
 import { useInventory } from "@/components/InventoryProvider";
 import { distinctValues } from "@/lib/inventory";
-import { CONDITION_OPTIONS, type ExtraFields } from "@/lib/types";
+import { CONDITION_OPTIONS, EBAY_READY_OPTIONS, type ExtraFields } from "@/lib/types";
 
 /** The sheet header this app's Condition dropdown writes to — matches
  *  the "select" field name sharepoint-excel-source.ts classifies (see
@@ -244,7 +244,11 @@ export function AddPartForm() {
         extraFields[upnHeader] = { kind: "text", value: upnValue };
       }
       if (ebayReadyHeader && form.ebayReady) {
-        extraFields[ebayReadyHeader] = { kind: "boolean", value: form.ebayReady === "yes" };
+        extraFields[ebayReadyHeader] = {
+          kind: "select",
+          value: form.ebayReady,
+          options: [...EBAY_READY_OPTIONS],
+        };
       }
       const response = await fetch("/api/parts", {
         method: "POST",
@@ -458,8 +462,11 @@ export function AddPartForm() {
               className="h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="">— Not set —</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              {EBAY_READY_OPTIONS.filter((option) => option !== "Other").map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
             </select>
           </label>
         ) : null}

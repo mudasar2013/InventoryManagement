@@ -40,6 +40,16 @@ export type ExtraFields = Record<string, ExtraField>;
  *  escape hatch, not a real condition. */
 export const CONDITION_OPTIONS = ["New", "Used", "OpenBox", "Used/Working", "Other"] as const;
 
+/** Fixed dropdown choices for a sheet's "Ebay ready (Yes/No)"-shaped
+ *  column (see findEbayReadyHeader/isEbayReadyHeader in
+ *  sharepoint-excel-source.ts) — classified as "select" rather than
+ *  plain "boolean" specifically so a technician can record "not yet,
+ *  waiting on a recall" instead of being forced into a Yes/No choice
+ *  that doesn't fit. Shared the same way CONDITION_OPTIONS is, between
+ *  the server-side classification and AddPartForm.tsx. "Other" is
+ *  always last: the free-text escape hatch, not a real status. */
+export const EBAY_READY_OPTIONS = ["Yes", "No", "Not Yet-Wait for Recall", "Other"] as const;
+
 /**
  * The fields an inventory source is expected to supply for a part.
  * Deliberately excludes `status` — status is a derived value (see

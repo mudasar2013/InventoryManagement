@@ -258,14 +258,43 @@ test("mapTableRowsToRawParts: a blank date cell reads as an empty date value, no
 });
 
 test("mapTableRowsToRawParts: a header naming itself \"(Yes/No)\" is boolean even when every cell seen so far is blank", () => {
-  const headers = ["PartNumber", "QtyOnHand", "Ebay Ready (Yes/No)"];
+  // Deliberately not "Ebay Ready (Yes/No)" — that one's carved out as
+  // its own "select" field below, so it no longer demonstrates the
+  // generic headerNamesBoolean path this test is actually about.
+  const headers = ["PartNumber", "QtyOnHand", "Returned (Yes/No)"];
   const rows = [["WR17X11705", 5, ""]];
 
   const parts = mapTableRowsToRawParts(headers, rows, columnMap);
 
-  assert.deepEqual(parts[0].extraFields?.["Ebay Ready (Yes/No)"], {
+  assert.deepEqual(parts[0].extraFields?.["Returned (Yes/No)"], {
     kind: "boolean",
     value: false,
+  });
+});
+
+test("mapTableRowsToRawParts: \"Ebay Ready (Yes/No)\" is a select field (not boolean), so \"Not Yet-Wait for Recall\" round-trips instead of collapsing to No", () => {
+  const headers = ["PartNumber", "QtyOnHand", "Ebay Ready (Yes/No)"];
+  const rows = [["WR17X11705", 5, "Not Yet-Wait for Recall"]];
+
+  const parts = mapTableRowsToRawParts(headers, rows, columnMap);
+
+  assert.deepEqual(parts[0].extraFields?.["Ebay Ready (Yes/No)"], {
+    kind: "select",
+    value: "Not Yet-Wait for Recall",
+    options: ["Yes", "No", "Not Yet-Wait for Recall", "Other"],
+  });
+});
+
+test("mapTableRowsToRawParts: \"Ebay Ready (Yes/N0)\" (the one-source typo) is still recognized as the same select field", () => {
+  const headers = ["PartNumber", "QtyOnHand", "Ebay Ready (Yes/N0)"];
+  const rows = [["WR17X11705", 5, "Yes"]];
+
+  const parts = mapTableRowsToRawParts(headers, rows, columnMap);
+
+  assert.deepEqual(parts[0].extraFields?.["Ebay Ready (Yes/N0)"], {
+    kind: "select",
+    value: "Yes",
+    options: ["Yes", "No", "Not Yet-Wait for Recall", "Other"],
   });
 });
 

@@ -1,5 +1,5 @@
 import { Client } from "@microsoft/microsoft-graph-client";
-import { CONDITION_OPTIONS } from "../types";
+import { CONDITION_OPTIONS, EBAY_READY_OPTIONS } from "../types";
 import type { ExtraField, ExtraFields, RawPart } from "../types";
 import type { InventorySource } from "./types";
 
@@ -187,7 +187,16 @@ const SELECT_FIELD_OPTIONS: Record<string, string[]> = {
   condition: [...CONDITION_OPTIONS],
 };
 
+/** selectOptionsForHeader can't just key Ebay Ready into
+ *  SELECT_FIELD_OPTIONS by exact header text the way "condition" is:
+ *  different sources spell this header differently (the "(Yes/N0)"
+ *  typo included), so it needs the same pattern match as
+ *  findEbayReadyHeader rather than an exact-string lookup. Checked
+ *  before the SELECT_FIELD_OPTIONS lookup since it isn't keyed there. */
 function selectOptionsForHeader(header: string): string[] | undefined {
+  if (isEbayReadyHeader(header)) {
+    return [...EBAY_READY_OPTIONS];
+  }
   return SELECT_FIELD_OPTIONS[header.trim().toLowerCase()];
 }
 
@@ -735,20 +744,28 @@ function findUpnHeader(headers: string[]): string | undefined {
   return headers.find((h) => /^upn\s*#?$/i.test(String(h ?? "").trim()));
 }
 
-/** Finds this sheet's "Ebay ready" column, if it has one — tolerant of
+/** True for a header shaped like "Ebay Ready (Yes/No)" — tolerant of
  *  the "(Yes/N0)" typo seen on one source (a zero instead of "o"), but
- *  intentionally never matches "Ebay Listed..." columns: those track
+ *  intentionally never matching "Ebay Listed..." columns: those track
  *  whether a part is currently live on eBay, a different concept from
- *  whether it's ready to be listed. See peekEbayReadyHeader for why
- *  AddPartForm.tsx can no longer hardcode one literal header string —
- *  different sources spell this column differently, and a source with
- *  no such column at all should offer no Ebay-ready field rather than
- *  silently writing a value nowhere (see headerIndex's exact-match,
- *  silent-no-op behavior, which is what let this go unnoticed). */
+ *  whether it's ready to be listed. Shared by findEbayReadyHeader (read
+ *  path) and classifyExtraColumn (which uses it to classify this column
+ *  as "select" with EBAY_READY_OPTIONS instead of plain "boolean", so a
+ *  technician can record "Not Yet-Wait for Recall" instead of being
+ *  forced into a Yes/No choice). */
+function isEbayReadyHeader(header: string): boolean {
+  return /^ebay\s*ready\s*\(\s*yes\s*\/\s*n[o0]\s*\)$/i.test(String(header ?? "").trim());
+}
+
+/** Finds this sheet's "Ebay ready" column, if it has one. See
+ *  peekEbayReadyHeader for why AddPartForm.tsx can no longer hardcode
+ *  one literal header string — different sources spell this column
+ *  differently, and a source with no such column at all should offer no
+ *  Ebay-ready field rather than silently writing a value nowhere (see
+ *  headerIndex's exact-match, silent-no-op behavior, which is what let
+ *  this go unnoticed). */
 function findEbayReadyHeader(headers: string[]): string | undefined {
-  return headers.find((h) =>
-    /^ebay\s*ready\s*\(\s*yes\s*\/\s*n[o0]\s*\)$/i.test(String(h ?? "").trim()),
-  );
+  return headers.find((h) => isEbayReadyHeader(String(h ?? "")));
 }
 
 /** Walks a column from the bottom row up, looking for the last
