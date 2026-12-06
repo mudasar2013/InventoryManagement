@@ -8,7 +8,7 @@ import { FormField } from "@/components/FormField";
 import { SCAN_PART_PREFILL_KEY } from "@/components/scan-prefill";
 import { useInventory } from "@/components/InventoryProvider";
 import { distinctValues } from "@/lib/inventory";
-import { CONDITION_OPTIONS, EBAY_READY_OPTIONS, type ExtraFields } from "@/lib/types";
+import { CONDITION_OPTIONS, EBAY_READY_OPTIONS, type ExtraFields, type Part } from "@/lib/types";
 
 /** The sheet header this app's Condition dropdown writes to — matches
  *  the "select" field name sharepoint-excel-source.ts classifies (see
@@ -34,9 +34,19 @@ function binLocationSelectValue(value: string, options: string[]): string {
   return options.includes(trimmed) ? trimmed : ADD_NEW_LOCATION;
 }
 
+/** Pulls a string value out of a part's extraFields for a given header
+ *  — used by startEditingExisting to prefill this form from an existing
+ *  row's Condition / Ebay-ready / UPN# the same way PartDetail.tsx's own
+ *  edit form does. */
+function extraFieldTextValue(extraFields: ExtraFields | undefined, header: string | null): string {
+  if (!header) return "";
+  const value = extraFields?.[header]?.value;
+  return typeof value === "string" ? value : "";
+}
+
 export function AddPartForm() {
   const router = useRouter();
-  const { parts, writableSources, applyNewPart } = useInventory();
+  const { parts, writableSources, applyNewPart, applyPartUpdate } = useInventory();
   const [form, setForm] = useState({
     sourceId: writableSources[0]?.id ?? "",
     part_number: "",
@@ -55,6 +65,12 @@ export function AddPartForm() {
   // stays readable, but the real cause (permissions, a locked/validated
   // cell, a renamed column, ...) isn't thrown away like it was before.
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  // Set once the technician picks an existing row from the "already in
+  // stock" notice below (see matchingParts) — switches this form from
+  // adding a brand-new row to editing that one instead, so re-typing a
+  // part that's already on the shelf doesn't quietly create a second,
+  // disconnected row for the same part number.
+  const [editingPart, setEditingPart] = useState<Part | null>(null);
 
   // Every bin location already in use by a part that touches the
   // currently selected source — a fresh part almost always belongs
@@ -78,6 +94,24 @@ export function AddPartForm() {
       ),
     [parts, form.sourceId],
   );
+
+  // Parts already in the selected source whose part number matches what
+  // the technician has typed so far. Surfaced so a part that's already
+  // on the shelf gets its existing row edited (see startEditingExisting)
+  // instead of quietly getting a second, disconnected row for the same
+  // part number. Scoped to the source being written to, since a match in
+  // a *different* source isn't something this save could update anyway —
+  // see updatePartInWorkbook, which always targets one specific sheet.
+  const matchingParts = useMemo(() => {
+    const needle = form.part_number.trim().toLowerCase();
+    if (!needle) return [];
+    return parts.filter(
+      (part) =>
+        (part.sourceIds ?? []).includes(form.sourceId) &&
+        part.part_number.trim().toLowerCase() === needle &&
+        part.id !== editingPart?.id,
+    );
+  }, [parts, form.sourceId, form.part_number, editingPart]);
 
   // The exact UPN-shaped header this source's sheet actually uses (e.g.
   // "UPN#" vs "UPN #"), learned from the preview fetch below — needed
@@ -138,6 +172,10 @@ export function AddPartForm() {
     // "fetch in an effect" shape: flip on a loading flag, fetch, then
     // apply whatever came back unless this run was superseded.
     async function loadUpnPreview() {
+      // A matched part from the *previous* source no longer applies once
+      // the source itself changes — see matchingParts, which is scoped to
+      // form.sourceId.
+      setEditingPart(null);
       setUpnLoading(true);
       try {
         const response = await fetch(`/api/parts/next-upn?sourceId=${encodeURIComponent(sourceId)}`);
@@ -218,6 +256,45 @@ export function AddPartForm() {
     );
   }
 
+  // Switches this form from adding a brand-new part to editing an
+  // existing row instead — called when the technician picks one of the
+  // matches the "already in stock" notice (see matchingParts) surfaced.
+  function startEditingExisting(match: Part) {
+    setError(null);
+    setErrorDetail(null);
+    // Keep this row's own UPN# rather than letting the "next free
+    // number" preview effect overwrite it the moment the field renders.
+    upnTouchedRef.current = true;
+    setEditingPart(match);
+    setForm((f) => ({
+      ...f,
+      part_number: match.part_number,
+      description: match.description,
+      bin_location: match.bin_location,
+      quantity_on_hand: String(match.quantity_on_hand),
+      condition: extraFieldTextValue(match.extraFields, CONDITION_HEADER),
+      ebayReady: extraFieldTextValue(match.extraFields, ebayReadyHeader),
+      upn: extraFieldTextValue(match.extraFields, upnHeader),
+    }));
+  }
+
+  /** Backs out of editingPart mode — the technician picked a match by
+   *  mistake, or changed their mind about reusing it. Clears the fields
+   *  it prefilled so the form reads as a fresh "Add a part" again rather
+   *  than leaving the previous match's data sitting there unexplained. */
+  function stopEditingExisting() {
+    setEditingPart(null);
+    setForm((f) => ({
+      ...f,
+      part_number: "",
+      description: "",
+      bin_location: "",
+      quantity_on_hand: "0",
+      condition: "",
+      ebayReady: "",
+    }));
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setSubmitting(true);
@@ -251,10 +328,16 @@ export function AddPartForm() {
         };
       }
       const response = await fetch("/api/parts", {
-        method: "POST",
+        method: editingPart ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sourceId: form.sourceId,
+          ...(editingPart
+            ? {
+                existingPartNumber: editingPart.part_number,
+                existingPartOccurrence: editingPart.partNumberOccurrence,
+              }
+            : {}),
           part_number: form.part_number,
           description: form.description,
           bin_location: form.bin_location,
@@ -267,18 +350,18 @@ export function AddPartForm() {
         if (typeof payload.debugDetail === "string" && payload.debugDetail) {
           setErrorDetail(payload.debugDetail);
         }
-        throw new Error(payload.error ?? "Failed to add part.");
+        throw new Error(payload.error ?? (editingPart ? "Failed to update part." : "Failed to add part."));
       }
-      const newId = applyNewPart(
-        {
-          part_number: form.part_number.trim(),
-          description: form.description.trim(),
-          bin_location: form.bin_location.trim(),
-          quantity_on_hand: Math.max(0, Number(form.quantity_on_hand)),
-          extraFields,
-        },
-        form.sourceId,
-      );
+      const fields = {
+        part_number: form.part_number.trim(),
+        description: form.description.trim(),
+        bin_location: form.bin_location.trim(),
+        quantity_on_hand: Math.max(0, Number(form.quantity_on_hand)),
+        extraFields,
+      };
+      const newId = editingPart
+        ? applyPartUpdate(editingPart.id, fields)
+        : applyNewPart(fields, form.sourceId);
       router.push(`/parts/${newId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add part.");
@@ -372,6 +455,37 @@ export function AddPartForm() {
           value={form.part_number}
           onChange={(value) => setForm((f) => ({ ...f, part_number: value }))}
         />
+        {matchingParts.length > 0 ? (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-semibold">
+              {matchingParts.length === 1
+                ? "Already in stock in this source:"
+                : `Already in stock in this source (${matchingParts.length} rows):`}
+            </p>
+            <ul className="mt-1.5 space-y-1.5">
+              {matchingParts.map((match) => (
+                <li key={match.id} className="flex items-center justify-between gap-2">
+                  <span>
+                    {match.quantity_on_hand} on hand
+                    {match.bin_location ? ` · bin ${match.bin_location}` : ""}
+                    {match.description ? ` · ${match.description}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => startEditingExisting(match)}
+                    className="shrink-0 rounded-full bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700"
+                  >
+                    Edit this one
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-xs text-amber-700">
+              Picking one edits its existing row instead of adding a new one. Leave it and submit normally to add
+              this as a separate row anyway.
+            </p>
+          </div>
+        ) : null}
         <FormField
           label="Description"
           placeholder="Water filter cartridge"
@@ -471,12 +585,34 @@ export function AddPartForm() {
           </label>
         ) : null}
 
+        {editingPart ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-brand/30 bg-brand/10 p-3 text-sm text-brand">
+            <span>
+              Editing the existing row for {editingPart.part_number} — this saves changes to it, it won&apos;t add
+              a new part.
+            </span>
+            <button
+              type="button"
+              onClick={stopEditingExisting}
+              className="shrink-0 text-xs font-semibold underline hover:no-underline"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : null}
+
         <button
           type="submit"
           disabled={submitting}
           className="w-full rounded-xl bg-action hover:bg-action-hover px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
-          {submitting ? "Adding…" : "Add part to SharePoint"}
+          {submitting
+            ? editingPart
+              ? "Saving…"
+              : "Adding…"
+            : editingPart
+              ? "Save changes to existing part"
+              : "Add part to SharePoint"}
         </button>
       </form>
     </main>

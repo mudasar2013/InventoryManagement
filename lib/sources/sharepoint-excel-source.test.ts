@@ -931,6 +931,46 @@ test("addPartToWorkbook: worksheet path writes a new row just past the current u
   assert.equal(patches.length, 2);
 });
 
+test("addPartToWorkbook: worksheet path reuses a blank row left by an earlier deletion instead of appending past it", async () => {
+  // Mirrors a real "Source" sheet where older rows were deleted (cells
+  // cleared, row left in place) — the used range still runs all the way
+  // to the last real row of data, but row 3 (0-based data offset 1, the
+  // row between "OLD1" and "OLD3") is entirely blank. The next part
+  // should land there, not past "OLD3" at the very bottom.
+  const fileBase = "/sites/site-id/drive/root:/Inventory.xlsx:/workbook";
+  const tableBase = `${fileBase}/tables/Sheet1`;
+  const worksheetBase = `${fileBase}/worksheets/Sheet1`;
+  const { client, patches } = fakeWriteClient({
+    [tableBase]: async () => {
+      throw itemNotFoundError();
+    },
+    [`${worksheetBase}/usedRange`]: async () => ({
+      rowIndex: 0,
+      columnIndex: 0,
+      values: [
+        ["PartNumber", "QtyOnHand"],
+        ["OLD1", 3],
+        ["", ""],
+        ["OLD3", 5],
+      ],
+    }),
+  });
+
+  await addPartToWorkbook(client, fileBase, "Sheet1", tableColumnMap, {
+    part_number: "NEW123",
+    description: "",
+    bin_location: "",
+    quantity_on_hand: 4,
+  });
+
+  const byAddress = new Map(
+    patches.map((p) => [p.path, (p.body as { values: unknown[][] }).values[0][0]]),
+  );
+  assert.equal(byAddress.get(`${worksheetBase}/range(address='A3')`), "NEW123");
+  assert.equal(byAddress.get(`${worksheetBase}/range(address='B3')`), 4);
+  assert.equal(patches.length, 2);
+});
+
 test("addPartToWorkbook: Table path auto-fills UPN# with one more than the last row's value", async () => {
   const fileBase = "/sites/site-id/drive/root:/Inventory.xlsx:/workbook";
   const tableBase = `${fileBase}/tables/Parts`;

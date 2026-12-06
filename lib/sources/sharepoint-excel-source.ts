@@ -826,6 +826,32 @@ function withAutoNextUpn(headers: string[], rows: unknown[][], fields: PartField
   };
 }
 
+/** True when every cell in a worksheet row is blank — used by
+ *  addPartToWorkbook to find a row it can safely reuse for a new part,
+ *  instead of always appending past the sheet's whole used range (which
+ *  can run well past the last row that actually holds data, and skips
+ *  right over a row an earlier deletion left empty in the middle of the
+ *  sheet). */
+function isRowBlank(row: unknown[] | undefined): boolean {
+  if (!row) return true;
+  return row.every((cell) => cell === null || cell === undefined || String(cell).trim() === "");
+}
+
+/** Scans a worksheet's data rows (header already excluded), top to
+ *  bottom, for the first entirely-blank row — a vacant row left behind
+ *  by an earlier deletion — so addPartToWorkbook can reuse it rather
+ *  than growing the sheet and leaving that row empty forever. Returns
+ *  undefined when there is none, so the caller falls back to appending
+ *  past the end, same as before this existed. */
+function findVacantRowOffset(dataRows: unknown[][]): number | undefined {
+  for (let i = 0; i < dataRows.length; i++) {
+    if (isRowBlank(dataRows[i])) {
+      return i;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Read-only preview of what addPartToWorkbook's withAutoNextUpn would
  * auto-fill this source's UPN#-shaped column with right now — for the
@@ -1148,10 +1174,15 @@ export async function addPartToWorkbook(
   const values: unknown[][] = usedRange.values ?? [];
   const headers = (values[0] ?? []).map((v: unknown) => String(v));
   const startColumn0: number = usedRange.columnIndex ?? 0;
-  const newRowIndex0: number = (usedRange.rowIndex ?? 0) + values.length;
+  const dataRows = values.slice(1);
+  const vacantOffset = findVacantRowOffset(dataRows);
+  const newRowIndex0: number =
+    vacantOffset !== undefined
+      ? (usedRange.rowIndex ?? 0) + 1 + vacantOffset // reuse a blank row an earlier deletion left behind
+      : (usedRange.rowIndex ?? 0) + values.length; // nothing vacant — append past the used range, as before
 
   let effectiveFields = withAutoEntryDate(headers, fields);
-  effectiveFields = withAutoNextUpn(headers, values.slice(1), effectiveFields);
+  effectiveFields = withAutoNextUpn(headers, dataRows, effectiveFields);
 
   await writeFieldsToWorksheetRow(
     client,
