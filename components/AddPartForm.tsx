@@ -49,6 +49,12 @@ export function AddPartForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The fuller Microsoft Graph error (status code, error code, request
+  // id, raw body) the API route already computes via describeErrorDetail
+  // — shown behind a "Show details" disclosure so the short banner above
+  // stays readable, but the real cause (permissions, a locked/validated
+  // cell, a renamed column, ...) isn't thrown away like it was before.
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   // Every bin location already in use by a part that touches the
   // currently selected source — a fresh part almost always belongs
@@ -216,6 +222,7 @@ export function AddPartForm() {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
+    setErrorDetail(null);
     try {
       const condition = form.condition.trim();
       const upnValue = form.upn.trim();
@@ -253,6 +260,9 @@ export function AddPartForm() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (typeof payload.debugDetail === "string" && payload.debugDetail) {
+          setErrorDetail(payload.debugDetail);
+        }
         throw new Error(payload.error ?? "Failed to add part.");
       }
       const newId = applyNewPart(
@@ -291,10 +301,22 @@ export function AddPartForm() {
       </div>
 
       {error ? (
-        <p className="inline-flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm leading-5 text-rose-900">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          {error}
-        </p>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm leading-5 text-rose-900">
+          <p className="inline-flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            {error}
+          </p>
+          {errorDetail ? (
+            <details className="mt-2 text-xs">
+              <summary className="cursor-pointer select-none font-medium text-rose-700 hover:text-rose-900">
+                Show details
+              </summary>
+              <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-white/60 p-2.5 text-[11px] leading-4 text-rose-900">
+                {errorDetail}
+              </pre>
+            </details>
+          ) : null}
+        </div>
       ) : null}
 
       <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-stone-200 bg-white shadow-sm p-4">
