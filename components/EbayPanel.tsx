@@ -209,7 +209,9 @@ export function EbayPanel({
           {marketLoading ? (
             <p className="mt-1 text-sm text-stone-400">Checking eBay…</p>
           ) : marketError ? (
-            <p className="mt-1 text-sm text-rose-700">{marketError}</p>
+            <p className="mt-1 text-sm text-stone-400" title={marketError}>
+              Open-market pricing isn&apos;t available right now.
+            </p>
           ) : market?.priceStats ? (
             <p className="mt-1 text-sm text-stone-700">
               ${market.priceStats.min.toFixed(2)} – ${market.priceStats.max.toFixed(2)}, average $
